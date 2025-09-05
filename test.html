@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            border-left: 4px solid #4CAF50;
+            background: #f9f9f9;
+        }
+        .test-item.fail {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .test-item.pass {
+            border-left-color: #4CAF50;
+            background: #e8f5e8;
+        }
+        .test-result {
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .pass { color: #4CAF50; }
+        .fail { color: #f44336; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Chess Game Test Results</h1>
+        <div id="test-results"></div>
+    </div>
+
+    <script>
+        // Simple test to verify chess game functionality
+        function runTests() {
+            const results = document.getElementById('test-results');
+            const tests = [
+                {
+                    name: "Chess game initializes",
+                    test: () => {
+                        try {
+                            const game = new ChessGame();
+                            return game.board && game.board.length === 8;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                },
+                {
+                    name: "Board has correct starting pieces",
+                    test: () => {
+                        try {
+                            const game = new ChessGame();
+                            // Check if white pieces are on row 7
+                            const whitePieces = game.board[7].filter(piece => piece && piece.color === 'white');
+                            // Check if black pieces are on row 0
+                            const blackPieces = game.board[0].filter(piece => piece && piece.color === 'black');
+                            return whitePieces.length === 8 && blackPieces.length === 8;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                },
+                {
+                    name: "Pawn moves are calculated correctly",
+                    test: () => {
+                        try {
+                            const game = new ChessGame();
+                            const pawnMoves = game.getPawnMoves(6, 0, 'white'); // White pawn
+                            return pawnMoves.length > 0 && pawnMoves.some(move => move.row === 5);
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                },
+                {
+                    name: "Move validation works",
+                    test: () => {
+                        try {
+                            const game = new ChessGame();
+                            game.selectSquare(6, 0); // Select white pawn
+                            const validMove = game.isValidMove(6, 0, 5, 0);
+                            return validMove === true;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                },
+                {
+                    name: "King detection works",
+                    test: () => {
+                        try {
+                            const game = new ChessGame();
+                            const whiteKing = game.findKing('white');
+                            const blackKing = game.findKing('black');
+                            return whiteKing && blackKing && 
+                                   whiteKing.row === 7 && whiteKing.col === 4 &&
+                                   blackKing.row === 0 && blackKing.col === 4;
+                        } catch (e) {
+                            return false;
+                        }
+                    }
+                }
+            ];
+
+            let passed = 0;
+            let total = tests.length;
+
+            tests.forEach(test => {
+                const result = test.test();
+                const testDiv = document.createElement('div');
+                testDiv.className = `test-item ${result ? 'pass' : 'fail'}`;
+                testDiv.innerHTML = `
+                    ${test.name}
+                    <span class="test-result ${result ? 'pass' : 'fail'}">
+                        ${result ? 'PASS' : 'FAIL'}
+                    </span>
+                `;
+                results.appendChild(testDiv);
+                
+                if (result) passed++;
+            });
+
+            const summary = document.createElement('div');
+            summary.className = `test-item ${passed === total ? 'pass' : 'fail'}`;
+            summary.innerHTML = `
+                <strong>Summary: ${passed}/${total} tests passed</strong>
+                <span class="test-result ${passed === total ? 'pass' : 'fail'}">
+                    ${passed === total ? 'ALL TESTS PASSED!' : 'SOME TESTS FAILED'}
+                </span>
+            `;
+            results.appendChild(summary);
+        }
+
+        // Run tests when page loads
+        document.addEventListener('DOMContentLoaded', runTests);
+    </script>
+    
+    <!-- Include the chess game -->
+    <script src="chess.js"></script>
+</body>
+</html>
